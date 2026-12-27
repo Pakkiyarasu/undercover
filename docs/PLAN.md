@@ -35,11 +35,11 @@ Builds the write operations: `start_claim`, `add_step`, `release_claim`, `decide
 
 Replaces the hello-world agent. Its tools are read claim, read policy, read claim history, read policy wording, decide claim and pay claim. There is no sign-off tool. Its instructions are in `backend/instructions.md` and reach it through the API.
 
-- [ ] `run(claim_id, thread_id)` stays the one entry point; stub-model tests cover approve, decline, refer and a blocked payment
-- [ ] Each tool call, result and message is saved as a step while the run is under way
-- [ ] A backend refusal reaches the model as a readable message; a run that fails or ends undecided returns the claim to waiting and reports it
-- [ ] `uv run -m agent CLM-1001` decides one claim with the real model; the API shows its decision, reason, section and steps
-- [ ] `uv run -m agent` takes waiting claims in queue order and skips the rest, tested with the stub
+- [x] `run(claim_id, thread_id)` stays the one entry point; stub-model tests cover approve, decline, refer and a blocked payment
+- [x] Each tool call, result and message is saved as a step while the run is under way
+- [x] A backend refusal reaches the model as a readable message; a run that fails or ends undecided returns the claim to waiting and reports it
+- [x] `uv run -m agent CLM-1001` decides one claim with the real model; the API shows its decision, reason, section and steps
+- [x] `uv run -m agent` takes waiting claims in queue order and skips the rest, tested with the stub
 
 ## Phase 4: The dashboard, reading
 
