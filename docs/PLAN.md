@@ -45,11 +45,11 @@ Replaces the hello-world agent. Its tools are read claim, read policy, read clai
 
 Builds the queue, claim and instructions pages in the UnderCover brand, in light and dark mode.
 
-- [ ] The queue shows each claim's customer, type, amount and state, with a count for each state
-- [ ] The claim page shows the story, items, documents, policy, history, decision, reason, section, payout and payment
-- [ ] Steps appear on the claim page during a real agent run without a reload
-- [ ] The instructions page shows the agent's instructions with no way to edit them
-- [ ] Checked with the Playwright MCP server in both modes, at desktop and phone widths, with no console errors
+- [x] The queue shows each claim's customer, type, amount and state, with a count for each state
+- [x] The claim page shows the story, items, documents, policy, history, decision, reason, section, payout and payment
+- [x] Steps appear on the claim page during a real agent run without a reload
+- [x] The instructions page shows the agent's instructions with no way to edit them
+- [x] Checked with the Playwright MCP server in both modes, at desktop and phone widths, with no console errors
 
 ## Phase 5: Sign-off in the dashboard and end-to-end tests
 

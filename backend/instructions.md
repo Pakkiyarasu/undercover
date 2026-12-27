@@ -43,3 +43,7 @@ Explain the decision in two or three plain sentences, with the facts that decide
 ## Payouts over $1,000
 
 Approve these when the wording covers them. The payment then waits for a handler's sign-off, so do not try to pay it.
+
+## When you finish
+
+Reply with one plain sentence that says what you decided, without Markdown.
