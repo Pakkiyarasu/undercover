@@ -61,10 +61,10 @@ Adds the sign-off panel. The end-to-end tests get their own ports and database, 
 
 ## Phase 6: Full run and handover
 
-- [ ] `uv run -m agent` works the whole queue with the real model: every claim ends decided or waiting for sign-off, and any failure is reported
-- [ ] No payout over $1,000 is paid without a sign-off, checked in the database
-- [ ] `docs/STATUS.md` has what is built and the commands to run, seed, work the queue and work one claim
-- [ ] `npm run check` passes
+- [x] `uv run -m agent` works the whole queue with the real model: every claim ends decided or waiting for sign-off, and any failure is reported
+- [x] No payout over $1,000 is paid without a sign-off, checked in the database
+- [x] `docs/STATUS.md` has what is built and the commands to run, seed, work the queue and work one claim
+- [x] `npm run check` passes
 
 ## For you to decide
 

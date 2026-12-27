@@ -145,6 +145,23 @@ def test_a_model_error_puts_the_claim_back(client):
     assert client.get(CLAIM).json()["status"] == "waiting"
 
 
+def test_a_model_error_after_approval_still_pays_once(client):
+    with pytest.raises(RuntimeError):
+        main.run("CLM-1001", "t", stub(decide("approve", 420)))
+    claim = client.get(CLAIM).json()
+    assert claim["status"] == "decided"
+    assert claim["payment"]["amount"] == 420
+    assert "so it was paid here" in client.get(f"{CLAIM}/steps").json()[-1]["content"]
+
+
+def test_a_model_error_over_the_limit_pays_nothing(client):
+    with pytest.raises(RuntimeError):
+        main.run("CLM-1001", "t", stub(decide("approve", 2000)))
+    claim = client.get(CLAIM).json()
+    assert claim["status"] == "waiting_for_sign_off"
+    assert claim["payment"] is None
+
+
 def test_outcome_waiting_for_sign_off(client):
     main.run("CLM-1001", "t", stub(decide("approve", 2000), AIMessage(content=".")))
     assert command.outcome("CLM-1001") == "approve, $2,000.00, waiting for sign-off"

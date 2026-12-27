@@ -19,6 +19,7 @@ BACKEND_URL = "http://127.0.0.1:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
 MAX_GRAPH_STEPS = 40
+MAX_RETRIES = 12  # With backoff, long enough to outlast a per-minute rate limit.
 
 
 def backend() -> httpx.Client:
@@ -34,6 +35,7 @@ def model() -> ChatOpenAI:
         base_url=OPENROUTER_BASE_URL,
         api_key=SecretStr(os.environ["OPENROUTER_API_KEY"]),
         reasoning_effort=None if name else "low",
+        max_retries=MAX_RETRIES,
     )
 
 
@@ -168,17 +170,32 @@ def work(
     return reply
 
 
+def finish(client: httpx.Client, claim_id: str, thread_id: str) -> None:
+    """Release a claim left undecided, or pay one left approved but unpaid."""
+    path = f"/api/claims/{claim_id}"
+    claim = get(client, path)
+    if claim["status"] == "in_progress":
+        content = "The agent stopped before it decided the claim."
+        post(client, f"{path}/release")
+    elif (
+        claim["status"] == "decided"
+        and claim["decision"]["decision"] == "approve"
+        and not claim["payment"]
+    ):
+        content = "The agent stopped before it paid the claim, so it was paid here."
+        post(client, f"{path}/payment", {"amount": claim["decision"]["payout"]})
+    else:
+        return
+    stopped = {"kind": "stopped", "title": "Stopped", "content": content}
+    add_step(client, claim_id, thread_id, stopped)
+
+
 def run(claim_id: str, thread_id: str, llm: BaseChatModel | None = None) -> str:
     """Run the agent on one waiting claim and return its final reply."""
     llm = llm or model()
-    path = f"/api/claims/{claim_id}"
     with backend() as client:
-        claim = post(client, f"{path}/start")
+        claim = post(client, f"/api/claims/{claim_id}/start")
         try:
             return work(client, claim, thread_id, llm)
         finally:
-            if get(client, path)["status"] == "in_progress":
-                content = "The agent stopped before it decided the claim."
-                stopped = {"kind": "stopped", "title": "Stopped", "content": content}
-                add_step(client, claim_id, thread_id, stopped)
-                post(client, f"{path}/release")
+            finish(client, claim_id, thread_id)
