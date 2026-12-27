@@ -55,9 +55,9 @@ Builds the queue, claim and instructions pages in the UnderCover brand, in light
 
 Adds the sign-off panel. The end-to-end tests get their own ports and database, because today's setup would reuse your running server and change your claims.
 
-- [ ] A claim over $1,000 shows the payout, a handler picker and a sign-off button; after sign-off it shows who signed and that it is paid
-- [ ] Playwright tests cover the queue, a claim, the instructions, live steps and sign-off, with no model calls
-- [ ] `npm run e2e` passes while `npm run dev` is running, and leaves the development database unchanged
+- [x] A claim over $1,000 shows the payout, a handler picker and a sign-off button; after sign-off it shows who signed and that it is paid
+- [x] Playwright tests cover the queue, a claim, the instructions, live steps and sign-off, with no model calls
+- [x] `npm run e2e` passes while `npm run dev` is running, and leaves the development database unchanged
 
 ## Phase 6: Full run and handover
 

@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 import {
@@ -112,6 +119,62 @@ it.each([
   });
   render(<App />);
   expect(await screen.findByText(text)).toBeDefined();
+});
+
+const waitingForSignOff = () => ({
+  ...claimReplies(),
+  "/api/claims/CLM-1001": {
+    ...claim,
+    status: "waiting_for_sign_off",
+    decision: { ...decision, payout: 2000 },
+  },
+});
+
+async function chooseDana() {
+  const button = await screen.findByRole("button", { name: /Sign off/ });
+  expect(button).toHaveProperty("disabled", true);
+  await screen.findByRole("option", { name: "Dana Whitfield" });
+  fireEvent.change(screen.getByLabelText("Handler"), {
+    target: { value: "HND-01" },
+  });
+  return button;
+}
+
+it("signs off a payout over the limit", async () => {
+  location.hash = "#/claims/CLM-1001";
+  const replies: Record<string, unknown> = {
+    ...waitingForSignOff(),
+    "/api/claims/CLM-1001/sign-off": {},
+  };
+  const fetch = stubBackend(replies);
+  render(<App />);
+  const button = await chooseDana();
+  expect(button.textContent).toBe("Sign off and pay $2,000.00");
+  fireEvent.click(button);
+  expect(fetch).toHaveBeenCalledWith(
+    "/api/claims/CLM-1001/sign-off",
+    expect.objectContaining({ body: '{"handler_id":"HND-01"}' }),
+  );
+
+  replies["/api/claims/CLM-1001"] = {
+    ...claim,
+    status: "decided",
+    decision: { ...decision, payout: 2000 },
+    sign_off: { handler_id: "HND-01", name: "Dana Whitfield" },
+    payment: { amount: 2000 },
+  };
+  await poll();
+  expect(screen.getByText("Dana Whitfield")).toBeDefined();
+  expect(screen.getByText("Paid $2,000.00")).toBeDefined();
+  expect(screen.queryByRole("button")).toBeNull();
+});
+
+it("says when a sign-off fails", async () => {
+  location.hash = "#/claims/CLM-1001";
+  stubBackend(waitingForSignOff());
+  render(<App />);
+  fireEvent.click(await chooseDana());
+  expect(await screen.findByText(/did not go through/)).toBeDefined();
 });
 
 it("shows the instructions with no way to edit them", async () => {

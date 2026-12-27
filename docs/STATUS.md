@@ -4,7 +4,8 @@ The pilot is being built, phase by phase, from `docs/PLAN.md`.
 
 - `backend/`: the claims, policies, customers and handlers in SQLite, seeded from `data/` on first start, with operations to read them, to start, decide and pay a claim, and to sign one off. It blocks a payment over $1,000 until a handler signs off
 - `agent/`: the UnderCover Agent, which reads a claim, its policy, the claim history and the policy wording, decides the claim and pays it. A run that stops before a decision puts the claim back in the queue
-- `dashboard/`: the claims queue, each claim with its decision and the agent's steps as they happen, and the agent's instructions, read only
+- `dashboard/`: the claims queue, each claim with its decision and the agent's steps as they happen, and the agent's instructions, read only. Handlers sign off payouts over $1,000 on the claim's page
+- `e2e/`: Playwright tests of the dashboard, on ports 8100 and 5273 with a database of their own, so they can run beside `npm run dev`
 
 ## Commands
 

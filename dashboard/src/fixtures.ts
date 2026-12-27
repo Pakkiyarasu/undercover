@@ -96,4 +96,8 @@ export const claimReplies = (): Record<string, unknown> => ({
   "/api/claims/CLM-1001/steps": [],
   "/api/policies/POL-2001": policy,
   "/api/customers/CUS-3001": customer,
+  "/api/handlers": [
+    { handler_id: "HND-01", name: "Dana Whitfield" },
+    { handler_id: "HND-02", name: "Marcus Oyelaran" },
+  ],
 });

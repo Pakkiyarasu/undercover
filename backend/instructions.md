@@ -38,7 +38,7 @@ Use the plan and add-ons on the customer's policy.
 
 ## The reason
 
-Explain the decision in two or three plain sentences, with the facts that decided it and how you reached any payout. Give the number of the section of the wording that decided it.
+Explain the decision in two or three plain sentences, with the facts that decided it and how you reached any payout. Give the number of the section of the wording with the benefit or exclusion that decided it. Section 10 is only the arithmetic, so it is never the one.
 
 ## Payouts over $1,000
 

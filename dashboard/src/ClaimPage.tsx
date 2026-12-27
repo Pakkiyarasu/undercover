@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import { type Claim, type Customer, paths, usePolled } from "./api";
 import { date, DECISION_LABELS, label, money } from "./format";
 import { Facts, Notice, Panel, StatusBadge } from "./parts";
+import { SignOff } from "./SignOff";
 import { Steps } from "./Steps";
 
 function paymentText({ decision, payment, status }: Claim) {
@@ -11,22 +13,21 @@ function paymentText({ decision, payment, status }: Claim) {
 
 function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
   const { decision } = claim;
+  const facts: [string, ReactNode][] = decision
+    ? [
+        ["Payout", <span className="mono">{money(decision.payout)}</span>],
+        ["Payment", paymentText(claim)],
+        ["Policy wording", `Section ${String(decision.policy_section)}`],
+      ]
+    : [];
+  if (claim.sign_off) facts.push(["Signed off by", claim.sign_off.name]);
   return (
     <Panel title="Decision">
       {decision ? (
         <>
           <p className="headline">{DECISION_LABELS[decision.decision]}</p>
           <p>{decision.reason}</p>
-          <Facts
-            facts={[
-              [
-                "Payout",
-                <span className="mono">{money(decision.payout)}</span>,
-              ],
-              ["Payment", paymentText(claim)],
-              ["Policy wording", `Section ${String(decision.policy_section)}`],
-            ]}
-          />
+          <Facts facts={facts} />
         </>
       ) : (
         <p className="quiet">No decision yet.</p>
@@ -124,6 +125,9 @@ function ClaimDetail({ claim }: Readonly<{ claim: Claim }>) {
       <p className="lead">{claim.summary}</p>
       <div className="columns">
         <div>
+          {claim.status === "waiting_for_sign_off" && claim.decision && (
+            <SignOff claimId={claim.claim_id} payout={claim.decision.payout} />
+          )}
           <DecisionPanel claim={claim} />
           <Panel title="Customer's story">
             <p>{claim.story}</p>

@@ -64,6 +64,11 @@ export interface Customer {
   }[];
 }
 
+export interface Handler {
+  handler_id: string;
+  name: string;
+}
+
 export interface Step {
   step_id: number;
   kind: "message" | "tool_call" | "tool_result" | "stopped";
@@ -81,6 +86,7 @@ export const paths = {
   steps: (id: string): Path<Step[]> => `/api/claims/${id}/steps`,
   policy: (id: string): Path<Policy> => `/api/policies/${id}`,
   customer: (id: string): Path<Customer> => `/api/customers/${id}`,
+  handlers: "/api/handlers" as Path<Handler[]>,
   instructions: "/api/instructions" as Path<{ text: string }>,
 };
 
@@ -90,6 +96,15 @@ async function getJson(path: string): Promise<unknown> {
   const response = await fetch(path);
   if (!response.ok) throw new Error(response.statusText);
   return response.json();
+}
+
+export async function signOff(claimId: string, handlerId: string) {
+  const response = await fetch(`/api/claims/${claimId}/sign-off`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ handler_id: handlerId }),
+  });
+  if (!response.ok) throw new Error(response.statusText);
 }
 
 /** Reads a path now and every two seconds. */
