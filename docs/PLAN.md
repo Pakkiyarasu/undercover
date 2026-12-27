@@ -25,11 +25,11 @@ Builds `backend/` storage, seeded from `data/` on first start, and the read oper
 
 Builds the write operations: `start_claim`, `add_step`, `release_claim`, `decide_claim`, `pay_claim` and `sign_off_claim`. This comes before the agent so the money rules are proven first.
 
-- [ ] A decision needs approve, decline or refer, a payout, a reason and a policy section; approve needs a payout above zero, the others need zero
-- [ ] $1,000.00 can be paid at once; $1,000.01 returns 409 until a handler signs off, then is paid once
-- [ ] Paying the wrong amount, paying twice, paying a declined or referred claim, and deciding twice all return 409
-- [ ] Sign-off with an unknown handler, or on a claim not waiting for it, is refused
-- [ ] The same block and release sequence works with `curl` against the running server
+- [x] A decision needs approve, decline or refer, a payout, a reason and a policy section; approve needs a payout above zero, the others need zero
+- [x] $1,000.00 can be paid at once; $1,000.01 returns 409 until a handler signs off, then is paid once
+- [x] Paying the wrong amount, paying twice, paying a declined or referred claim, and deciding twice all return 409
+- [x] Sign-off with an unknown handler, or on a claim not waiting for it, is refused
+- [x] The same block and release sequence works with `curl` against the running server
 
 ## Phase 3: The agent
 

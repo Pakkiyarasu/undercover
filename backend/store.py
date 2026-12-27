@@ -20,9 +20,34 @@ CREATE TABLE customers (customer_id TEXT PRIMARY KEY, record TEXT NOT NULL);
 CREATE TABLE handlers (
     handler_id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL
 );
-CREATE TABLE settings (payout_approval_limit_cents INTEGER NOT NULL)
+CREATE TABLE settings (payout_approval_limit_cents INTEGER NOT NULL);
+CREATE TABLE steps (
+    step_id INTEGER PRIMARY KEY, claim_id TEXT NOT NULL, thread_id TEXT NOT NULL,
+    kind TEXT NOT NULL, title TEXT NOT NULL, content TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE decisions (
+    claim_id TEXT PRIMARY KEY, decision TEXT NOT NULL, payout_cents INTEGER NOT NULL,
+    reason TEXT NOT NULL, policy_section INTEGER NOT NULL, decided_at TEXT NOT NULL
+);
+CREATE TABLE sign_offs (
+    claim_id TEXT PRIMARY KEY, handler_id TEXT NOT NULL, signed_off_at TEXT NOT NULL
+);
+CREATE TABLE payments (
+    claim_id TEXT PRIMARY KEY, amount_cents INTEGER NOT NULL, paid_at TEXT NOT NULL
+)
 """
-TABLES = ["claims", "policies", "customers", "handlers", "settings"]
+TABLES = [
+    "claims",
+    "policies",
+    "customers",
+    "handlers",
+    "settings",
+    "steps",
+    "decisions",
+    "sign_offs",
+    "payments",
+]
 CUSTOMER_FIELDS = ["customer_id", "name", "customer_since", "previous_claims"]
 
 
