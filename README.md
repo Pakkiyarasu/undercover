@@ -32,7 +32,7 @@ I'd love to see what you build! Please share it with a pull request to `communit
 
 ## The journey
 
-Week 1 Day 1 is in the `setup/` folder and Week 1 Day 2 is in `labs/`. From Week 1 Day 3 onwards we work in the entire repo. The installation steps for each day are in [setup/INSTRUCTIONS.md](setup/INSTRUCTIONS.md), and the [guides](guides/) folder has guides to the command line, git, Python and other foundations if you'd like a refresher.
+Week 1 Day 1 is in the `setup/` folder and Week 1 Day 2 is in `labs/`. From Week 1 Day 3 onwards we work in the entire repo. The installation steps for Week 1 Days 1 to 3 are in [setup/INSTRUCTIONS.md](setup/INSTRUCTIONS.md), and the [guides](guides/) folder has guides to the command line, git, Python and other foundations if you'd like a refresher.
 
 ### Switching to my version
 
@@ -83,6 +83,7 @@ Commit your own changes before you switch branches. Your `.env` file isn't in gi
 - Lab: [labs/week2day3.ipynb](labs/week2day3.ipynb), or [labs/week2day3free.ipynb](labs/week2day3free.ipynb) on free models
 - Product brief: [labs/week2day3_product_DURABLE.md](labs/week2day3_product_DURABLE.md), copied to `docs/DURABLE.md`
 - My build: `git checkout week2day3-end`, then `npm run seed` before your first `npm run dev`
+- To have the agent work five claims on my build: keep `npm run dev` running, and run `uv run -m agent --cap 5` in a second terminal
 
 **Day 4: Agent Swarms**
 - To start from my build: `git checkout week2day4-start`
@@ -94,7 +95,7 @@ Commit your own changes before you switch branches. Your `.env` file isn't in gi
 - To start from my build: `git checkout week2day5-start`
 - Lab: [labs/week2day5.ipynb](labs/week2day5.ipynb), or [labs/week2day5free.ipynb](labs/week2day5free.ipynb) on free models
 - Product brief: [labs/week2day5_product_IMPROVE.md](labs/week2day5_product_IMPROVE.md), copied to `docs/IMPROVE.md`
-- My build: `git checkout week2day5-end`, then `npm run seed` before your first `npm run dev`
+- My build: `git checkout week2day5-end`, then `npm install` and `npm run seed` before your first `npm run dev`
 
 ### Week 3: Become an AI FDE
 
@@ -126,7 +127,7 @@ This week UnderCover goes into production on AWS, and the free route uses Render
 **Day 5: Capstone**
 - To start from my build: `git checkout week3day5-start`
 - Product brief: [labs/week3day5_product_COPILOT.md](labs/week3day5_product_COPILOT.md), copied to `docs/COPILOT.md`
-- My build: `git checkout week3day5-end`, then `npm run seed` before your first `npm run dev`
+- My build: `git checkout week3day5-end`, then `npm install` and `npm run seed` before your first `npm run dev`
 - Lab 1: [labs/week3day5_lab1.ipynb](labs/week3day5_lab1.ipynb) on AWS, or [labs/week3day5_lab1free.ipynb](labs/week3day5_lab1free.ipynb) on Render
 - Lab 2: [labs/week3day5_lab2.ipynb](labs/week3day5_lab2.ipynb), the final teardown
 
