@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { Claim, Customer, Policy, QueuedClaim, Step } from "./api";
+import type { Claim, Customer, Policy, QueuedClaim, Run, Step } from "./api";
 
 export const queued: QueuedClaim = {
   claim_id: "CLM-1001",
@@ -76,6 +76,16 @@ export const step: Step = {
   title: "read_claim",
   content: "{}",
   created_at: "2026-07-01T10:00:00+00:00",
+};
+
+export const run: Run = {
+  run_id: 1,
+  status: "running",
+  cap: 5,
+  summary: null,
+  started_at: "2026-07-01T10:00:00+00:00",
+  finished_at: null,
+  todos: [],
 };
 
 /** Answers each path with the reply it has now, so a test can change it. */

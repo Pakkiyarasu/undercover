@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 
 export type Status =
-  "waiting" | "in_progress" | "waiting_for_sign_off" | "decided";
+  | "waiting"
+  | "in_progress"
+  | "waiting_for_sign_off"
+  | "decided"
+  | "left_for_handler";
 
 export interface QueuedClaim {
   claim_id: string;
@@ -77,6 +81,20 @@ export interface Step {
   created_at: string;
 }
 
+export interface Run {
+  run_id: number;
+  status: "running" | "finished" | "stopped";
+  cap: number | null;
+  summary: string | null;
+  started_at: string;
+  finished_at: string | null;
+  todos: {
+    content: string;
+    claim_id: string | null;
+    status: "to_do" | "in_progress" | "done" | "left_for_handler";
+  }[];
+}
+
 /** A backend path that carries the type of its reply. */
 type Path<T> = string & { readonly reply?: T };
 
@@ -86,6 +104,7 @@ export const paths = {
   steps: (id: string): Path<Step[]> => `/api/claims/${id}/steps`,
   policy: (id: string): Path<Policy> => `/api/policies/${id}`,
   customer: (id: string): Path<Customer> => `/api/customers/${id}`,
+  latestRun: "/api/runs/latest" as Path<Run | null>,
   handlers: "/api/handlers" as Path<Handler[]>,
   instructions: "/api/instructions" as Path<{ queue: string; claim: string }>,
 };

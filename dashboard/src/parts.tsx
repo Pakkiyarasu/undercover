@@ -2,8 +2,16 @@ import type { ReactNode } from "react";
 import type { Status } from "./api";
 import { STATUS_LABELS } from "./format";
 
+/** A label in the color of a claim's status. */
+export function Badge({
+  color,
+  children,
+}: Readonly<{ color: Status; children: ReactNode }>) {
+  return <span className={`badge ${color}`}>{children}</span>;
+}
+
 export function StatusBadge({ status }: Readonly<{ status: Status }>) {
-  return <span className={`badge ${status}`}>{STATUS_LABELS[status]}</span>;
+  return <Badge color={status}>{STATUS_LABELS[status]}</Badge>;
 }
 
 export function Panel({

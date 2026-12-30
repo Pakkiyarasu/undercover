@@ -148,6 +148,11 @@ main {
   --state: #06d6a0;
 }
 
+.left_for_handler {
+  --state: #ef476f;
+  --on-state: #ffffff;
+}
+
 .badge,
 .count {
   background: var(--state);
@@ -164,7 +169,9 @@ main {
 
 .counts,
 .history,
-.steps {
+.readings,
+.steps,
+.todos {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -172,7 +179,7 @@ main {
 
 .counts {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 1rem;
 }
 
@@ -303,6 +310,30 @@ button:disabled {
   gap: 0.75rem;
 }
 
+.readings,
+.todos {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.todos li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.todos .badge {
+  flex: none;
+}
+
+.run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
 .steps li {
   min-width: 0;
   padding: 0.625rem 0.875rem;
@@ -350,6 +381,10 @@ pre,
 
   .counts {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .count:last-child {
+    grid-column: span 2;
   }
 
   .columns {

@@ -1,6 +1,7 @@
 import { paths, type Status, usePolled } from "./api";
 import { date, label, money, STATUS_LABELS } from "./format";
 import { Notice, StatusBadge } from "./parts";
+import { LatestRun } from "./Run";
 
 const STATUSES = Object.keys(STATUS_LABELS) as Status[];
 
@@ -22,6 +23,7 @@ export function Queue() {
           </li>
         ))}
       </ul>
+      <LatestRun />
       <section className="panel" aria-label="Claims">
         <table className="queue">
           <thead>

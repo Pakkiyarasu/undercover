@@ -4,7 +4,7 @@ The pilot is built, as planned in `docs/PLAN.md`. The agent has not been scored 
 
 - `backend/`: the claims, policies, customers and handlers in SQLite, seeded from `data/` on first start, with operations to read them, to start, decide, fail and pay a claim, to sign one off, and to keep the agent's runs and their to-do lists. A claim that fails twice is left for a handler. It blocks a payment over $1,000 until a handler signs off
 - `agent/`: the queue agent, which plans a run as a to-do list, hands each claim to a fresh claim agent and finishes with a summary; code enforces the cap and sends it back, up to twice, for a claim it missed. The claim agent reads a claim, its policy, the claim history and the sections of the policy wording and the claims manual it needs, decides the claim and pays it. A claim it fails to decide goes back in the queue once, then is left for a handler
-- `dashboard/`: the claims queue, each claim with its decision and the agent's steps as they happen, and the agent's instructions, read only. Handlers sign off payouts over $1,000 on the claim's page
+- `dashboard/`: the claims queue with the latest run, its to-do list and its summary; each claim with its decision, the sections the agent read and its steps as they happen; and the agent's instructions for running the queue and for working a claim, read only. Handlers sign off payouts over $1,000 on the claim's page
 - `e2e/`: Playwright tests of the dashboard, on ports 8100 and 5273 with a database of their own, so they can run beside `npm run dev`
 
 ## Commands

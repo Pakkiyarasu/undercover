@@ -13,6 +13,7 @@ import {
   claimReplies,
   decision,
   queued,
+  run,
   step,
   stubBackend,
 } from "./fixtures";
@@ -46,7 +47,100 @@ it("shows the queue with a count for each status", async () => {
   expect(within(row).getByText("Waiting")).toBeDefined();
   expect(
     screen.getAllByRole("listitem").map((item) => item.textContent),
-  ).toEqual(["1Waiting", "0In progress", "0Waiting for sign-off", "2Decided"]);
+  ).toEqual([
+    "1Waiting",
+    "0In progress",
+    "0Waiting for sign-off",
+    "2Decided",
+    "0Left for a handler",
+  ]);
+});
+
+it("follows a run and its to-do list without a reload", async () => {
+  const replies: Record<string, unknown> = {
+    "/api/claims": [queued],
+    "/api/runs/latest": null,
+  };
+  stubBackend(replies);
+  render(<App />);
+  expect(await screen.findByText(/No run yet/)).toBeDefined();
+
+  replies["/api/runs/latest"] = run;
+  await poll();
+  expect(screen.getByText("Running")).toBeDefined();
+  expect(screen.getByText(/^Capped at 5. Started/)).toBeDefined();
+  expect(screen.getByText("The agent is planning its work.")).toBeDefined();
+
+  const todo = { content: "Delay", claim_id: "CLM-1001", status: "done" };
+  replies["/api/runs/latest"] = {
+    ...run,
+    status: "finished",
+    cap: null,
+    summary: "Two claims worked.",
+    finished_at: run.started_at,
+    todos: [
+      todo,
+      { ...todo, claim_id: "CLM-1002", status: "left_for_handler" },
+      { ...todo, claim_id: "CLM-1003", status: "in_progress" },
+      { ...todo, claim_id: null, status: "to_do" },
+    ],
+  };
+  await poll();
+  const list = screen.getByRole("list", { name: "To-do list" });
+  expect(
+    within(list)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent),
+  ).toEqual([
+    "CLM-1001 DelayDone",
+    "CLM-1002 DelayLeft for a handler",
+    "CLM-1003 DelayIn progress",
+    " DelayTo do",
+  ]);
+  expect(
+    within(list).getByRole("link", { name: "CLM-1001" }).getAttribute("href"),
+  ).toBe("#/claims/CLM-1001");
+  expect(screen.getByText("Two claims worked.")).toBeDefined();
+  expect(
+    screen.getByText(/^Every waiting claim. Started.*ended/),
+  ).toBeDefined();
+});
+
+it("shows a run that stopped before it had a list", async () => {
+  stubBackend({
+    "/api/claims": [queued],
+    "/api/runs/latest": { ...run, status: "stopped", summary: "It stopped." },
+  });
+  render(<App />);
+  expect(await screen.findByText("Stopped")).toBeDefined();
+  expect(screen.getByText("The agent wrote no to-do list.")).toBeDefined();
+});
+
+it("shows what the agent read once, and an attempt that failed", async () => {
+  location.hash = "#/claims/CLM-1001";
+  const title = "Claims manual, section 9: Repeat claims";
+  const reading = { ...step, kind: "reading", title, content: "Third claim." };
+  stubBackend({
+    ...claimReplies(),
+    "/api/claims/CLM-1001/steps": [
+      reading,
+      { ...reading, step_id: 2 },
+      {
+        ...step,
+        step_id: 3,
+        kind: "stopped",
+        title: "Attempt 1 failed",
+        content: "The model timed out.",
+      },
+    ],
+  });
+  render(<App />);
+  const panel = await screen.findByRole("region", {
+    name: "What the agent read",
+  });
+  expect(await within(panel).findAllByText(title)).toHaveLength(1);
+  expect(screen.getByText("Attempt 1 failed")).toBeDefined();
+  expect(screen.getByText("The model timed out.")).toBeDefined();
 });
 
 it("says when the backend is down and recovers", async () => {

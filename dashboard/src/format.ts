@@ -5,6 +5,20 @@ export const STATUS_LABELS: Record<Status, string> = {
   in_progress: "In progress",
   waiting_for_sign_off: "Waiting for sign-off",
   decided: "Decided",
+  left_for_handler: "Left for a handler",
+};
+
+export const RUN_LABELS = {
+  running: "Running",
+  finished: "Finished",
+  stopped: "Stopped",
+};
+
+export const TODO_LABELS = {
+  to_do: "To do",
+  in_progress: "In progress",
+  done: "Done",
+  left_for_handler: "Left for a handler",
 };
 
 export const DECISION_LABELS = {

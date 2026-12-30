@@ -109,11 +109,11 @@ Adds the queue agent with its tools `list_claims`, `write_todos` and `work_claim
 
 The queue page gets the latest run: its list, status, cap and summary. It also shows left for a handler, in Raspberry, the brand's fifth color. The claim page gets a "What the agent read" panel. The instructions page shows both sets of instructions.
 
-- [ ] The list updates without a reload, each item shows one of the four states, and items naming a claim link to it
-- [ ] The page reads well before the first run, during a run, and after a finished or stopped one
-- [ ] "What the agent read" lists each section once, and a failed attempt shows with its reason in the agent's activity
-- [ ] Vitest covers these, and Playwright tests play a run through the API with no model
-- [ ] Checked with the Playwright MCP server in light and dark mode, at desktop and phone widths, with no console errors
+- [x] The list updates without a reload, each item shows one of the four states, and items naming a claim link to it
+- [x] The page reads well before the first run, during a run, and after a finished or stopped one
+- [x] "What the agent read" lists each section once, and a failed attempt shows with its reason in the agent's activity
+- [x] Vitest covers these, and Playwright tests play a run through the API with no model
+- [x] Checked with the Playwright MCP server in light and dark mode, at desktop and phone widths, with no console errors
 
 ## Phase 6: A trial on five claims, and the docs
 
