@@ -27,7 +27,6 @@ def test_records(client):
     customer = client.get(f"/api/customers/{claim['customer_id']}").json()
     assert customer["previous_claims"][0]["claim_id"] == "CLM-0412"
     assert len(client.get("/api/handlers").json()) == 3
-    assert "Policy Wording" in client.get("/api/policy-wording").json()["text"]
     assert "UnderCover Agent" in client.get("/api/instructions").json()["text"]
 
 
@@ -36,6 +35,53 @@ def test_records(client):
 )
 def test_unknown_id(client, path):
     assert client.get(f"/api/{path}").status_code == 404
+
+
+def test_the_contents_of_both_documents(client):
+    wording, manual = client.get("/api/sections").json()
+    assert [s["section"] for s in wording["sections"]] == list(range(1, 13))
+    assert [s["section"] for s in manual["sections"]] == list(range(1, 15))
+    assert "Version 2026.1" in wording["opening"]
+    assert manual["sections"][8]["title"] == "Repeat claims"
+    assert "Wild animals" in manual["sections"][6]["notes"]
+
+
+def test_a_section_holds_only_its_own_text(client):
+    section = client.get("/api/sections/policy_wording/6").json()
+    assert section["title"] == "Passport and Travel Documents"
+    assert section["text"].startswith("If your passport or visa is lost")
+    assert section["text"].endswith("a short account of what happened.")
+
+
+@pytest.mark.parametrize("path", ["policy_wording/13", "company/1"])
+def test_unknown_section(client, path):
+    assert client.get(f"/api/sections/{path}").status_code == 404
+
+
+def test_the_answer_key_is_never_read(client, monkeypatch):
+    read = []
+    original = Path.read_text
+
+    def read_text(path, *args, **kwargs):
+        read.append(path)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    store.seed()
+    for path in [
+        "claims",
+        "claims/CLM-1001",
+        "claims/CLM-1001/steps",
+        "policies/POL-2001",
+        "customers/CUS-3001",
+        "handlers",
+        "instructions",
+        "sections",
+        "sections/claims_manual/7",
+    ]:
+        assert client.get(f"/api/{path}").status_code == 200
+    assert read
+    assert not [path for path in read if "evals" in path.parts]
 
 
 def test_no_contact_details(client):

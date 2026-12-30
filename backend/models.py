@@ -12,7 +12,7 @@ class Step(BaseModel):
     """One step of the agent's work."""
 
     thread_id: Text
-    kind: Literal["message", "tool_call", "tool_result", "stopped"]
+    kind: Literal["message", "tool_call", "tool_result", "reading", "stopped"]
     title: Text
     content: str
 

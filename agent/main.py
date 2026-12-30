@@ -8,7 +8,7 @@ import httpx
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.tools import BaseTool, tool
 from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
@@ -18,7 +18,7 @@ load_dotenv(override=True)
 BACKEND_URL = "http://127.0.0.1:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
-MAX_GRAPH_STEPS = 40
+MAX_GRAPH_STEPS = 80
 MAX_RETRIES = 12  # With backoff, long enough to outlast a per-minute rate limit.
 
 
@@ -49,11 +49,16 @@ def post(client: httpx.Client, path: str, body: dict[str, Any] | None = None) ->
     return client.post(path, json=body).raise_for_status().json()
 
 
+def refusal(response: httpx.Response) -> str:
+    """Tell the model why the backend refused a request."""
+    return f"Refused: {json.dumps(response.json()['detail'])}"
+
+
 def submit(client: httpx.Client, path: str, body: dict[str, Any]) -> str:
     """Send a decision or a payment, and tell the model if the backend refuses it."""
     response = client.post(path, json=body)
     if response.is_client_error:
-        return f"Refused: {json.dumps(response.json()['detail'])}"
+        return refusal(response)
     claim = response.raise_for_status().json()
     return json.dumps({key: claim[key] for key in ("status", "decision", "payment")})
 
@@ -78,9 +83,21 @@ def claim_tools(client: httpx.Client, claim: dict[str, Any]) -> list[BaseTool]:
         return json.dumps(get(client, f"/api/customers/{claim['customer_id']}"))
 
     @tool
-    def read_policy_wording() -> str:
-        """Read the policy wording: what is covered and how payouts are worked out."""
-        return get(client, "/api/policy-wording")["text"]
+    def list_sections() -> str:
+        """List the sections of the policy wording and the claims manual."""
+        return json.dumps(get(client, "/api/sections"))
+
+    @tool(response_format="content_and_artifact")
+    def read_section(
+        document: Literal["policy_wording", "claims_manual"], section: int
+    ) -> tuple[str, str | None]:
+        """Read one section of the policy wording or the claims manual."""
+        response = client.get(f"/api/sections/{document}/{section}")
+        if response.is_client_error:
+            return refusal(response), None
+        found = response.raise_for_status().json()
+        name = document.replace("_", " ").capitalize()
+        return found["text"], f"{name}, section {section}: {found['title']}"
 
     @tool
     def decide_claim(
@@ -114,7 +131,8 @@ def claim_tools(client: httpx.Client, claim: dict[str, Any]) -> list[BaseTool]:
         read_claim,
         read_policy,
         read_claim_history,
-        read_policy_wording,
+        list_sections,
+        read_section,
         decide_claim,
         pay_claim,
     ]
@@ -122,6 +140,8 @@ def claim_tools(client: httpx.Client, claim: dict[str, Any]) -> list[BaseTool]:
 
 def steps(message: BaseMessage) -> list[dict[str, str]]:
     """Describe a message as steps for the dashboard."""
+    if isinstance(message, ToolMessage) and message.artifact:
+        return [{"kind": "reading", "title": message.artifact, "content": message.text}]
     if not isinstance(message, AIMessage):
         title = message.name or message.type
         return [{"kind": "tool_result", "title": title, "content": message.text}]

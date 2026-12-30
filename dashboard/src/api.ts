@@ -71,7 +71,7 @@ export interface Handler {
 
 export interface Step {
   step_id: number;
-  kind: "message" | "tool_call" | "tool_result" | "stopped";
+  kind: "message" | "tool_call" | "tool_result" | "reading" | "stopped";
   title: string;
   content: string;
   created_at: string;

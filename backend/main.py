@@ -9,8 +9,9 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 
+from backend.documents import contents, find_section
 from backend.models import Decision, Payment, SignOff, Step
-from backend.store import BACKEND, DATA, db_path, seed, transaction
+from backend.store import BACKEND, db_path, seed, transaction
 
 Record = dict[str, Any]
 
@@ -158,10 +159,19 @@ def list_handlers() -> list[Record]:
     return [dict(row) for row in rows]
 
 
-@app.get("/api/policy-wording", operation_id="get_policy_wording")
-def get_policy_wording() -> dict[str, str]:
-    """Return the policy wording."""
-    return {"text": (DATA / "policy_wording.md").read_text(encoding="utf-8")}
+@app.get("/api/sections", operation_id="list_sections")
+def list_sections() -> list[Record]:
+    """List the sections of the policy wording and the claims manual."""
+    return contents()
+
+
+@app.get("/api/sections/{document}/{section}", operation_id="read_section")
+def read_section(document: str, section: int) -> Record:
+    """Return one section of the policy wording or the claims manual."""
+    found = find_section(document, section)
+    if found is None:
+        raise HTTPException(404, f"{document} has no section {section}")
+    return found
 
 
 @app.get("/api/instructions", operation_id="get_instructions")

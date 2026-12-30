@@ -49,7 +49,7 @@ def client(monkeypatch, tmp_path):
 
 
 def test_approve_and_pay(client):
-    reads = ["read_claim", "read_policy", "read_claim_history", "read_policy_wording"]
+    reads = ["read_claim", "read_policy", "read_claim_history", "list_sections"]
     llm = stub(
         *[call(name) for name in reads],
         decide("approve", 420),
@@ -95,6 +95,22 @@ def test_the_agent_cannot_pay_over_the_limit(client):
     refusal = client.get(f"{CLAIM}/steps").json()[-2]["content"]
     assert refusal.startswith("Refused:")
     assert "sign-off" in refusal
+
+
+def test_each_section_read_is_a_reading_step(client):
+    llm = stub(
+        call("read_section", document="claims_manual", section=9),
+        call("read_section", document="claims_manual", section=99),
+        decide("refer", 0),
+        AIMessage(content="Referred."),
+    )
+    main.run("CLM-1001", "t", llm)
+    steps = client.get(f"{CLAIM}/steps").json()
+    (reading,) = [s for s in steps if s["kind"] == "reading"]
+    assert reading["title"] == "Claims manual, section 9: Repeat claims"
+    assert "third claim within any 12 month period" in reading["content"]
+    assert "## 10" not in reading["content"]
+    assert "Refused:" in steps[3]["content"]
 
 
 def test_steps_are_saved_while_the_agent_works(client):
