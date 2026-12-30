@@ -1,6 +1,6 @@
 # Status
 
-The pilot is built, as planned in `docs/PLAN.md`. The agent has not been scored against the handlers' decisions.
+The pilot in `docs/PLAN.md` and the harness in `docs/PLAN_HARNESS.md` are built. The agent has not been scored against the handlers' decisions.
 
 - `backend/`: the claims, policies, customers and handlers in SQLite, seeded from `data/` on first start, with operations to read them, to start, decide, fail and pay a claim, to sign one off, and to keep the agent's runs and their to-do lists. A claim that fails twice is left for a handler. It blocks a payment over $1,000 until a handler signs off
 - `agent/`: the queue agent, which plans a run as a to-do list, hands each claim to a fresh claim agent and finishes with a summary; code enforces the cap and sends it back, up to twice, for a claim it missed. The claim agent reads a claim, its policy, the claim history and the sections of the policy wording and the claims manual it needs, decides the claim and pays it. A claim it fails to decide goes back in the queue once, then is left for a handler

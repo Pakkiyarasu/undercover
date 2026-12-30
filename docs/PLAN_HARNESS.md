@@ -119,12 +119,12 @@ The queue page gets the latest run: its list, status, cap and summary. It also s
 
 One live run on the default model, after `npm run seed`, which clears the development database.
 
-- [ ] `uv run -m agent --cap 5` works five claims on its own and prints its summary; the other 20 stay waiting
-- [ ] The dashboard, watched during the run, shows the list filling in and being ticked off
-- [ ] Each of the five claims shows its steps and the sections read, and none is stuck in progress
-- [ ] The database shows no claim decided or paid twice, and no payout over $1,000 paid without a sign-off
-- [ ] `docs/SPEC.md`, `docs/TECH_STACK.md` and `docs/STATUS.md` describe the product as it now is
-- [ ] `npm run check` passes
+- [x] `uv run -m agent --cap 5` works five claims on its own and prints its summary; the other 20 stay waiting
+- [x] The dashboard, watched during the run, shows the list filling in and being ticked off
+- [x] Each of the five claims shows its steps and the sections read, and none is stuck in progress
+- [x] The database shows no claim decided or paid twice, and no payout over $1,000 paid without a sign-off
+- [x] `docs/SPEC.md`, `docs/TECH_STACK.md` and `docs/STATUS.md` describe the product as it now is
+- [x] `npm run check` passes
 
 If the trial shows a fault in the harness, I fix it, reseed and run the five again, and report every live run made.
 
