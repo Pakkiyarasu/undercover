@@ -85,11 +85,11 @@ Builds the tables and operations above, and moves the agent from `release_claim`
 
 Splits `agent/main.py` and gives the claim agent one entry point that never raises an ordinary error: it works the claim, settles it and returns the report line. Changes the default model to `deepseek/deepseek-v4.1-flash` with low reasoning effort.
 
-- [ ] Stub-model tests cover the report line for approve, approve over $1,000, decline, refer, back in the queue and left for a handler
-- [ ] A model error, a tool error and a reply with no decision each settle the claim, with none left in progress
-- [ ] An error after approval keeps the decision and pays once
-- [ ] Two claims worked in a row share no messages and have different threads
-- [ ] `MODEL_NAME` still overrides the default, and the model id is on OpenRouter's public model list
+- [x] Stub-model tests cover the report line for approve, approve over $1,000, decline, refer, back in the queue and left for a handler
+- [x] A model error, a tool error and a reply with no decision each settle the claim, with none left in progress
+- [x] An error after approval keeps the decision and pays once
+- [x] Two claims worked in a row share no messages and have different threads
+- [x] `MODEL_NAME` still overrides the default, and the model id is on OpenRouter's public model list
 
 ## Phase 4: The queue agent
 
