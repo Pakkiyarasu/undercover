@@ -43,3 +43,37 @@ class SignOff(BaseModel):
     """A handler's sign-off."""
 
     handler_id: Text
+
+
+class Failure(BaseModel):
+    """Why an attempt on a claim failed."""
+
+    thread_id: Text
+    reason: Text
+
+
+class NewRun(BaseModel):
+    """A run on the queue, capped at a number of claims or null for no cap."""
+
+    cap: Annotated[int, Field(ge=1)] | None
+
+
+class Todo(BaseModel):
+    """One item on a run's to-do list, about a claim or null for anything else."""
+
+    content: Text
+    claim_id: str | None
+    status: Literal["to_do", "in_progress", "done", "left_for_handler"]
+
+
+class Todos(BaseModel):
+    """A run's whole to-do list, in order."""
+
+    todos: list[Todo]
+
+
+class RunResult(BaseModel):
+    """How a run ended."""
+
+    status: Literal["finished", "stopped"]
+    summary: Text

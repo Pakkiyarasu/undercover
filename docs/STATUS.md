@@ -2,7 +2,7 @@
 
 The pilot is built, as planned in `docs/PLAN.md`. The agent has not been scored against the handlers' decisions.
 
-- `backend/`: the claims, policies, customers and handlers in SQLite, seeded from `data/` on first start, with operations to read them, to start, decide and pay a claim, and to sign one off. It blocks a payment over $1,000 until a handler signs off
+- `backend/`: the claims, policies, customers and handlers in SQLite, seeded from `data/` on first start, with operations to read them, to start, decide, fail and pay a claim, to sign one off, and to keep the agent's runs and their to-do lists. A claim that fails twice is left for a handler. It blocks a payment over $1,000 until a handler signs off
 - `agent/`: the UnderCover Agent, which reads a claim, its policy, the claim history and the sections of the policy wording and the claims manual it needs, decides the claim and pays it. A run that stops before a decision puts the claim back in the queue
 - `dashboard/`: the claims queue, each claim with its decision and the agent's steps as they happen, and the agent's instructions, read only. Handlers sign off payouts over $1,000 on the claim's page
 - `e2e/`: Playwright tests of the dashboard, on ports 8100 and 5273 with a database of their own, so they can run beside `npm run dev`
@@ -15,4 +15,4 @@ The pilot is built, as planned in `docs/PLAN.md`. The agent has not been scored 
 - `npm run seed`: reset the database to 25 waiting claims, which clears every decision and payment
 - `npm run check`: run every check
 
-The agent's commands need the backend running. A new OpenRouter account is limited to 20 requests a minute, so the full queue takes several minutes. If a run is killed outright, its claim stays in progress; `curl -X POST http://127.0.0.1:8000/api/claims/CLM-1001/release` puts it back.
+The agent's commands need the backend running. A new OpenRouter account is limited to 20 requests a minute, so the full queue takes several minutes. If a run is killed outright, its claim stays in progress; the next run puts it back. Run `npm run seed` after pulling a change to the database's tables.

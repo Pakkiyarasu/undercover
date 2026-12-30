@@ -13,7 +13,8 @@ DATA = BACKEND.parent / "data"
 
 SCHEMA = """
 CREATE TABLE claims (
-    claim_id TEXT PRIMARY KEY, status TEXT NOT NULL, record TEXT NOT NULL
+    claim_id TEXT PRIMARY KEY, status TEXT NOT NULL, record TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE policies (policy_id TEXT PRIMARY KEY, record TEXT NOT NULL);
 CREATE TABLE customers (customer_id TEXT PRIMARY KEY, record TEXT NOT NULL);
@@ -35,6 +36,14 @@ CREATE TABLE sign_offs (
 );
 CREATE TABLE payments (
     claim_id TEXT PRIMARY KEY, amount_cents INTEGER NOT NULL, paid_at TEXT NOT NULL
+);
+CREATE TABLE runs (
+    run_id INTEGER PRIMARY KEY, status TEXT NOT NULL, cap INTEGER, summary TEXT,
+    started_at TEXT NOT NULL, finished_at TEXT
+);
+CREATE TABLE todos (
+    run_id INTEGER NOT NULL, position INTEGER NOT NULL, content TEXT NOT NULL,
+    claim_id TEXT, status TEXT NOT NULL, PRIMARY KEY (run_id, position)
 )
 """
 TABLES = [
@@ -47,6 +56,8 @@ TABLES = [
     "decisions",
     "sign_offs",
     "payments",
+    "runs",
+    "todos",
 ]
 CUSTOMER_FIELDS = ["customer_id", "name", "customer_since", "previous_claims"]
 
@@ -103,7 +114,9 @@ def seed() -> None:
             db.execute(f"DROP TABLE IF EXISTS {table}")
         for statement in SCHEMA.split(";"):
             db.execute(statement)
-        db.executemany("INSERT INTO claims VALUES (?, ?, ?)", claims)
+        db.executemany(
+            "INSERT INTO claims (claim_id, status, record) VALUES (?, ?, ?)", claims
+        )
         db.executemany("INSERT INTO policies VALUES (?, ?)", policies)
         db.executemany("INSERT INTO customers VALUES (?, ?)", customers)
         db.executemany("INSERT INTO handlers VALUES (?, ?, ?)", handlers)

@@ -74,12 +74,12 @@ Adds `list_sections` and `read_section`, and the claim agent's two tools for the
 
 Builds the tables and operations above, and moves the agent from `release_claim` to `fail_claim`. Comes before the queue agent so the rules are proven without a model.
 
-- [ ] A claim's first failure returns it to waiting and its second leaves it for a handler, each with the reason as a step
-- [ ] A claim left for a handler can't be started, and a decided claim can't be failed (409)
-- [ ] `create_run` clears up a running run, a claim in progress and an approved unpaid claim, and never pays over $1,000 without a sign-off or pays twice
-- [ ] `write_todos` stores the list in order and replaces the last one; it refuses a status the claim's record contradicts
-- [ ] A cap below 1 is refused; `get_latest_run` returns null before the first run
-- [ ] Every operation still has an `operation_id`, a one-line docstring and no optional inputs
+- [x] A claim's first failure returns it to waiting and its second leaves it for a handler, each with the reason as a step
+- [x] A claim left for a handler can't be started, and a decided claim can't be failed (409)
+- [x] `create_run` clears up a running run, a claim in progress and an approved unpaid claim, and never pays over $1,000 without a sign-off or pays twice
+- [x] `write_todos` stores the list in order and replaces the last one; it refuses a status the claim's record contradicts
+- [x] A cap below 1 is refused; `get_latest_run` returns null before the first run
+- [x] Every operation still has an `operation_id`, a one-line docstring and no optional inputs
 
 ## Phase 3: A claim agent that always settles its claim
 

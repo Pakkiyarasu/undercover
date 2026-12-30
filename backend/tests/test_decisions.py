@@ -27,10 +27,30 @@ def started(client):
     return client
 
 
-def test_start_and_release(started):
+def fail(client):
+    body = {"thread_id": "t", "reason": "The model timed out."}
+    return client.post(f"{CLAIM}/failure", json=body)
+
+
+def test_a_claim_gets_two_attempts(started):
     assert started.post(f"{CLAIM}/start").status_code == 409
-    assert started.post(f"{CLAIM}/release").json()["status"] == "waiting"
-    assert started.post(f"{CLAIM}/release").status_code == 409
+    assert fail(started).json()["status"] == "waiting"
+    assert fail(started).status_code == 409
+
+    assert started.post(f"{CLAIM}/start").json()["attempts"] == 2
+    assert fail(started).json()["status"] == "left_for_handler"
+    assert started.post(f"{CLAIM}/start").status_code == 409
+
+    first, second = started.get(f"{CLAIM}/steps").json()
+    assert first["title"] == "Attempt 1 failed"
+    assert first["content"] == "The model timed out.\nThe claim is back in the queue."
+    assert second["content"].endswith("The claim is left for a handler.")
+
+
+def test_a_decided_claim_cannot_be_failed(started):
+    decide(started)
+    assert fail(started).status_code == 409
+    assert started.get(CLAIM).json()["status"] == "decided"
 
 
 def test_a_waiting_claim_cannot_be_decided(client):

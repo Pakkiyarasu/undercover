@@ -1,19 +1,27 @@
 """The UnderCover backend."""
 
 import json
-import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
-from typing import Any
 
 from fastapi import FastAPI, HTTPException
 
+from backend.claims import (
+    Record,
+    approval_limit,
+    cents,
+    claim_view,
+    fail,
+    find,
+    move,
+    now,
+    pay,
+    record_step,
+)
 from backend.documents import contents, find_section
-from backend.models import Decision, Payment, SignOff, Step
+from backend.models import Decision, Failure, Payment, SignOff, Step
+from backend.runs import router
 from backend.store import BACKEND, db_path, seed, transaction
-
-Record = dict[str, Any]
 
 
 @asynccontextmanager
@@ -25,81 +33,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="UnderCover", lifespan=lifespan)
-
-
-def find(db: sqlite3.Connection, query: str, key: str) -> sqlite3.Row:
-    """Return the row that a query finds for a key, or a 404."""
-    row = db.execute(query, (key,)).fetchone()
-    if row is None:
-        raise HTTPException(404, f"{key} not found")
-    return row
-
-
-def now() -> str:
-    """Return the time in UTC."""
-    return datetime.now(UTC).isoformat(timespec="seconds")
-
-
-def cents(amount: float) -> int:
-    """Turn dollars into whole cents."""
-    return round(amount * 100)
-
-
-def claim_view(db: sqlite3.Connection, claim_id: str) -> Record:
-    """Return a claim with where it stands and any decision, sign-off and payment."""
-    row = find(db, "SELECT * FROM claims WHERE claim_id = ?", claim_id)
-    decision = db.execute(
-        """SELECT decision, payout_cents / 100.0 AS payout, reason, policy_section,
-            decided_at FROM decisions WHERE claim_id = ?""",
-        (claim_id,),
-    ).fetchone()
-    sign_off = db.execute(
-        """SELECT handler_id, name, signed_off_at
-        FROM sign_offs JOIN handlers USING (handler_id) WHERE claim_id = ?""",
-        (claim_id,),
-    ).fetchone()
-    payment = db.execute(
-        "SELECT amount_cents / 100.0 AS amount, paid_at FROM payments"
-        " WHERE claim_id = ?",
-        (claim_id,),
-    ).fetchone()
-    return {
-        **json.loads(row["record"]),
-        "status": row["status"],
-        "decision": dict(decision) if decision else None,
-        "sign_off": dict(sign_off) if sign_off else None,
-        "payment": dict(payment) if payment else None,
-    }
-
-
-def move(db: sqlite3.Connection, claim_id: str, before: str, after: str) -> None:
-    """Move a claim from one status to another, or refuse with a 409."""
-    row = find(db, "SELECT status FROM claims WHERE claim_id = ?", claim_id)
-    if row["status"] != before:
-        raise HTTPException(409, f"{claim_id} is {row['status']}, not {before}")
-    db.execute("UPDATE claims SET status = ? WHERE claim_id = ?", (after, claim_id))
-
-
-def approval_limit(db: sqlite3.Connection) -> int:
-    """Return the largest payout, in cents, that needs no sign-off."""
-    return db.execute("SELECT payout_approval_limit_cents FROM settings").fetchone()[0]
-
-
-def pay(db: sqlite3.Connection, claim_id: str, amount: int) -> None:
-    """Pay an approved claim once. Every payment goes through these checks."""
-    claim = claim_view(db, claim_id)
-    decision = claim["decision"]
-    if decision is None or decision["decision"] != "approve":
-        raise HTTPException(409, f"{claim_id} is not approved")
-    if claim["payment"]:
-        raise HTTPException(409, f"{claim_id} is already paid")
-    if amount != cents(decision["payout"]):
-        raise HTTPException(
-            409, f"The approved payout for {claim_id} is ${decision['payout']:,.2f}"
-        )
-    if amount > approval_limit(db) and claim["sign_off"] is None:
-        raise HTTPException(409, f"{claim_id} is waiting for a handler's sign-off")
-    db.execute("INSERT INTO payments VALUES (?, ?, ?)", (claim_id, amount, now()))
+app.include_router(router)
 
 
 @app.get("/api/health", operation_id="health")
@@ -195,13 +129,7 @@ def list_steps(claim_id: str) -> list[Record]:
 def add_step(claim_id: str, step: Step) -> dict[str, str]:
     """Record one step of the agent's work on a claim."""
     with transaction() as db:
-        find(db, "SELECT claim_id FROM claims WHERE claim_id = ?", claim_id)
-        db.execute(
-            """INSERT INTO steps
-                (claim_id, thread_id, kind, title, content, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)""",
-            (claim_id, step.thread_id, step.kind, step.title, step.content, now()),
-        )
+        record_step(db, claim_id, step)
     return {"status": "ok"}
 
 
@@ -210,14 +138,17 @@ def start_claim(claim_id: str) -> Record:
     """Take a waiting claim to work on."""
     with transaction() as db:
         move(db, claim_id, "waiting", "in_progress")
+        db.execute(
+            "UPDATE claims SET attempts = attempts + 1 WHERE claim_id = ?", (claim_id,)
+        )
         return claim_view(db, claim_id)
 
 
-@app.post("/api/claims/{claim_id}/release", operation_id="release_claim")
-def release_claim(claim_id: str) -> Record:
-    """Put a claim in progress back in the queue, undecided."""
+@app.post("/api/claims/{claim_id}/failure", operation_id="fail_claim")
+def fail_claim(claim_id: str, failure: Failure) -> Record:
+    """Return a claim in progress to the queue, or to a handler after two attempts."""
     with transaction() as db:
-        move(db, claim_id, "in_progress", "waiting")
+        fail(db, claim_id, failure.thread_id, failure.reason)
         return claim_view(db, claim_id)
 
 

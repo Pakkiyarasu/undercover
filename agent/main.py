@@ -191,23 +191,21 @@ def work(
 
 
 def finish(client: httpx.Client, claim_id: str, thread_id: str) -> None:
-    """Release a claim left undecided, or pay one left approved but unpaid."""
+    """Fail a claim left undecided, or pay one left approved but unpaid."""
     path = f"/api/claims/{claim_id}"
     claim = get(client, path)
     if claim["status"] == "in_progress":
-        content = "The agent stopped before it decided the claim."
-        post(client, f"{path}/release")
+        reason = "The agent stopped before it decided the claim."
+        post(client, f"{path}/failure", {"thread_id": thread_id, "reason": reason})
     elif (
         claim["status"] == "decided"
         and claim["decision"]["decision"] == "approve"
         and not claim["payment"]
     ):
-        content = "The agent stopped before it paid the claim, so it was paid here."
         post(client, f"{path}/payment", {"amount": claim["decision"]["payout"]})
-    else:
-        return
-    stopped = {"kind": "stopped", "title": "Stopped", "content": content}
-    add_step(client, claim_id, thread_id, stopped)
+        content = "The agent stopped before it paid the claim, so it was paid here."
+        stopped = {"kind": "stopped", "title": "Stopped", "content": content}
+        add_step(client, claim_id, thread_id, stopped)
 
 
 def run(claim_id: str, thread_id: str, llm: BaseChatModel | None = None) -> str:
