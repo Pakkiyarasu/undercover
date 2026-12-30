@@ -27,7 +27,9 @@ def test_records(client):
     customer = client.get(f"/api/customers/{claim['customer_id']}").json()
     assert customer["previous_claims"][0]["claim_id"] == "CLM-0412"
     assert len(client.get("/api/handlers").json()) == 3
-    assert "UnderCover Agent" in client.get("/api/instructions").json()["text"]
+    instructions = client.get("/api/instructions").json()
+    assert "running the claims queue" in instructions["queue"]
+    assert "You work one claim" in instructions["claim"]
 
 
 @pytest.mark.parametrize(

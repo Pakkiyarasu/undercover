@@ -87,7 +87,7 @@ export const paths = {
   policy: (id: string): Path<Policy> => `/api/policies/${id}`,
   customer: (id: string): Path<Customer> => `/api/customers/${id}`,
   handlers: "/api/handlers" as Path<Handler[]>,
-  instructions: "/api/instructions" as Path<{ text: string }>,
+  instructions: "/api/instructions" as Path<{ queue: string; claim: string }>,
 };
 
 const POLL_MS = 2000;

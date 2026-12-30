@@ -1,5 +1,5 @@
 import { paths, usePolled } from "./api";
-import { Notice } from "./parts";
+import { Notice, Panel } from "./parts";
 
 export function Instructions() {
   const { data, failed } = usePolled(paths.instructions);
@@ -7,12 +7,17 @@ export function Instructions() {
     <>
       <h1>Agent instructions</h1>
       <p className="lead">
-        What the UnderCover Agent is told before it works a claim. Read only.
+        What the UnderCover Agent is told before it starts work. Read only.
       </p>
       {data ? (
-        <section className="panel" aria-label="Instructions">
-          <p className="prose">{data.text}</p>
-        </section>
+        <>
+          <Panel title="For running the queue">
+            <p className="prose">{data.queue}</p>
+          </Panel>
+          <Panel title="For working a claim">
+            <p className="prose">{data.claim}</p>
+          </Panel>
+        </>
       ) : (
         <Notice failed={failed} />
       )}

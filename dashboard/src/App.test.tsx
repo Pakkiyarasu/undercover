@@ -179,9 +179,15 @@ it("says when a sign-off fails", async () => {
 
 it("shows the instructions with no way to edit them", async () => {
   location.hash = "#/instructions";
-  stubBackend({ "/api/instructions": { text: "Work one claim at a time." } });
+  stubBackend({
+    "/api/instructions": {
+      queue: "Work every claim.",
+      claim: "Work one claim at a time.",
+    },
+  });
   render(<App />);
-  expect(await screen.findByText("Work one claim at a time.")).toBeDefined();
+  expect(await screen.findByText("Work every claim.")).toBeDefined();
+  expect(screen.getByText("Work one claim at a time.")).toBeDefined();
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(screen.queryByRole("button")).toBeNull();
 });

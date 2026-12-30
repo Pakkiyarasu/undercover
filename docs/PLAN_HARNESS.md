@@ -33,7 +33,8 @@ The split throughout: **the agents decide, the code guarantees.** The queue agen
 | The backend refuses a tool call | The refusal goes back to the model, as now |
 | The claim agent fails or stops before deciding | First time: back in the queue. Second time: left for a handler. The run carries on |
 | It fails after approving | The decision stands and the payment due is made once, as now. Over $1,000 it waits for sign-off |
-| The queue agent fails, or Ctrl-C | The run is marked stopped, with the reason. Claims not started stay waiting |
+| The queue agent fails | The run is marked stopped, with the reason. Claims not started stay waiting |
+| Ctrl-C during a run | The claim in hand is finished, then the run is marked stopped. A second Ctrl-C doesn't wait, and the next run clears up |
 | The process is killed | The next run clears up |
 
 **Attempts.** `start_claim` adds one to the claim's attempts. `fail_claim` replaces `release_claim`: it takes a reason, records it as a step, and moves the claim to waiting or, after two attempts, to left for a handler. Attempts carry over between runs, so a bad claim can't fail forever. A decided claim can't be failed.
@@ -95,14 +96,14 @@ Splits `agent/main.py` and gives the claim agent one entry point that never rais
 
 Adds the queue agent with its tools `list_claims`, `write_todos` and `work_claim`, its instructions, the check for missed claims and `--cap`.
 
-- [ ] With a stub model, a run capped at five works five claims, refuses a sixth and leaves the other 20 waiting
-- [ ] A failed claim doesn't stop the run, goes back in the queue and is decided on its second try
-- [ ] A claim that fails twice is left for a handler, and the run still finishes
-- [ ] An agent that stops early is sent back with the missed claims named; after two reminders the run ends, and the command line lists what was missed
-- [ ] Several `work_claim` calls in one reply run one after another
-- [ ] The queue agent sees only the report lines, never a claim agent's messages
-- [ ] A queue agent error marks the run stopped and exits with 1
-- [ ] `--cap 0`, or a claim id together with `--cap`, is refused with a clear message
+- [x] With a stub model, a run capped at five works five claims, refuses a sixth and leaves the other 20 waiting
+- [x] A failed claim doesn't stop the run, goes back in the queue and is decided on its second try
+- [x] A claim that fails twice is left for a handler, and the run still finishes
+- [x] An agent that stops early is sent back with the missed claims named; after two reminders the run ends, and the command line lists what was missed
+- [x] Several `work_claim` calls in one reply run one after another
+- [x] The queue agent sees only the report lines, never a claim agent's messages
+- [x] A queue agent error marks the run stopped and exits with 1
+- [x] `--cap 0`, or a claim id together with `--cap`, is refused with a clear message
 
 ## Phase 5: The dashboard
 
@@ -132,5 +133,5 @@ If the trial shows a fault in the harness, I fix it, reseed and run the five aga
 I'll build it as written unless you say otherwise.
 
 - **A claim left for a handler stops there.** The brief gives handlers no way to decide it or send it back, so the dashboard only shows it. `npm run seed` is the only reset. A "Send back to the queue" button would be a small addition.
-- **Ctrl-C counts as an attempt** for the claim being worked. That keeps one rule for every failure, but stopping twice on the same claim leaves it for a handler.
+- **Ctrl-C counts as an attempt** when you're working one named claim, so stopping twice on the same claim leaves it for a handler. A queue run finishes the claim in hand first, so it uses no attempt. (Changed in Phase 4, once we saw how it behaves.)
 - **Accuracy isn't measured.** The trial shows that the harness works, not that the decisions are right. `docs/PROCESS.md` keeps `data/evals/` closed unless you ask.

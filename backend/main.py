@@ -110,8 +110,12 @@ def read_section(document: str, section: int) -> Record:
 
 @app.get("/api/instructions", operation_id="get_instructions")
 def get_instructions() -> dict[str, str]:
-    """Return the agent's instructions."""
-    return {"text": (BACKEND / "instructions.md").read_text(encoding="utf-8")}
+    """Return the agent's instructions for running the queue and working a claim."""
+    folder = BACKEND / "instructions"
+    return {
+        name: (folder / f"{name}.md").read_text(encoding="utf-8")
+        for name in ("queue", "claim")
+    }
 
 
 @app.get("/api/claims/{claim_id}/steps", operation_id="list_steps")

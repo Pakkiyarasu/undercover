@@ -31,7 +31,8 @@ test("the queue lists every claim and opens one", async ({ page }) => {
 test("the instructions are read only", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Instructions" }).click();
-  await expect(page.getByText("You are the UnderCover Agent")).toBeVisible();
+  await expect(page.getByText("running the claims queue")).toBeVisible();
+  await expect(page.getByText("You work one claim.")).toBeVisible();
   await expect(page.getByRole("textbox")).toHaveCount(0);
 });
 

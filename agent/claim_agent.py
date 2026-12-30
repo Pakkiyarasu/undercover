@@ -137,7 +137,7 @@ def work(
 ) -> None:
     """Work a claim, recording each step as it happens."""
     claim_id = claim["claim_id"]
-    instructions = get(client, "/api/instructions")["text"]
+    instructions = get(client, "/api/instructions")["claim"]
     agent = create_agent(
         llm, tools=claim_tools(client, claim), system_prompt=instructions
     )
