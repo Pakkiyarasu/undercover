@@ -105,17 +105,16 @@ test("the queue page follows a run, and a claim shows its failed attempt", async
   await expect(items).toContainText(["In progress", "To do"]);
 
   const failure = { thread_id: "e2e", reason: "The model timed out." };
-  for (const attempt of [1, 2]) {
-    await post(request, "CLM-1004/start");
-    if (attempt === 2)
-      await post(request, "CLM-1004/steps", {
-        thread_id: "e2e",
-        kind: "reading",
-        title: "Claims manual, section 9: Repeat claims",
-        content: "A customer's third claim is referred.",
-      });
-    await post(request, "CLM-1004/failure", failure);
-  }
+  await post(request, "CLM-1004/steps", {
+    thread_id: "e2e",
+    kind: "reading",
+    title: "Claims manual, section 9: Repeat claims",
+    content: "A customer's third claim is referred.",
+  });
+  await post(request, "CLM-1004/start");
+  await post(request, "CLM-1004/failure", failure);
+  await post(request, "CLM-1004/start");
+  await post(request, "CLM-1004/failure", failure);
   await post(request, "CLM-1005/start");
   await post(request, "CLM-1005/decision", approve(100));
   await post(request, "CLM-1005/payment", { amount: 100 });
